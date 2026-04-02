@@ -1,0 +1,79 @@
+{
+  "skill_name": "astro-expert",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I'm building a blog with Astro 5 and I want to set up content collections for my markdown posts. Each post should have a title, publish date, optional tags array, a draft boolean (default false), and an optional cover image with src and alt fields. Show me how to set up the collection config, create a sample markdown post, and write the [slug].astro page that renders each post with getStaticPaths.",
+      "expected_output": "Complete working code for: (1) src/content.config.ts with proper Astro 5 Content Layer syntax using glob loader, Zod schema with all required fields, (2) a sample .md file showing correct frontmatter, (3) src/pages/blog/[slug].astro using getCollection + getStaticPaths + post.render(), with proper TypeScript types.",
+      "files": [],
+      "expectations": [
+        "Uses src/content.config.ts (not src/content/config.ts)",
+        "Uses glob loader from astro/loaders (Astro 5 Content Layer)",
+        "Zod schema includes title (string), publishDate (date), tags (array, optional or default), draft (boolean default false), and cover image object (optional)",
+        "getStaticPaths uses getCollection with draft filter",
+        "Uses await post.render() to get Content component",
+        "Renders <Content /> in the template"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "I have a React component called `ProductCard` that I want to use in my Astro project. The card shows a product name, price, and has an 'Add to Cart' button that updates a cart count shown in the site header. The header and the product cards are on the same page. What's the right way to: (1) add the React integration, (2) choose the right client directive for the product cards (they're below the fold in a product grid), (3) share cart state between the header CartBadge component and the ProductCard components?",
+      "expected_output": "Complete guidance covering: astro add react command, client:visible for below-fold product cards (not client:load), nanostores for cross-island state sharing with @nanostores/react, example store file and how to use it in both components.",
+      "files": [],
+      "expectations": [
+        "Uses npx astro add react to install the integration",
+        "Recommends client:visible for below-fold product cards (NOT client:load)",
+        "Explains why client:load would be less optimal for below-fold content",
+        "Recommends nanostores for cross-island state sharing",
+        "Shows npm install nanostores @nanostores/react",
+        "Provides a sample store file using atom() from nanostores",
+        "Shows useStore hook usage in a React component"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "My Astro site has a user dashboard at /dashboard that requires authentication. Users who aren't logged in should be redirected to /login. I'm storing the auth token in a cookie called 'auth-token'. The rest of the site (homepage, blog, about) should remain statically generated. I'm using the Vercel adapter. Show me how to set this up — including the astro.config.mjs, the middleware for protecting routes, and how to mark the dashboard page as server-rendered while keeping everything else static.",
+      "expected_output": "Complete solution with: astro.config.mjs using output:'static' with vercel adapter, middleware.ts using defineMiddleware that checks cookie and redirects to /login for /dashboard routes, dashboard.astro with export const prerender = false, and proper TypeScript types in env.d.ts for App.Locals.",
+      "files": [],
+      "expectations": [
+        "astro.config.mjs uses output: 'static' (NOT 'hybrid' - that's old Astro 4 syntax)",
+        "Uses npx astro add vercel to add the adapter",
+        "Creates src/middleware.ts with defineMiddleware",
+        "Middleware checks for auth-token cookie and redirects to /login",
+        "dashboard.astro uses export const prerender = false",
+        "Does NOT add prerender = false to other pages (they stay static)",
+        "Mentions TypeScript App.Locals type augmentation"
+      ]
+    }
+  ,
+    {
+      "id": 4,
+      "prompt": "I'm upgrading my Astro 5 project to Astro 6. My content collection config file currently looks like this:\n\n```ts\n// src/content.config.ts\nimport { defineCollection, z } from 'astro:content';\nimport { glob } from 'astro/loaders';\n\nconst team = defineCollection({\n  loader: glob({ pattern: '**/*.json', base: './src/data/team' }),\n  schema: z.object({\n    name: z.string(),\n    email: z.string().email(),\n    website: z.string().url().optional(),\n    bio: z.string().max(500),\n    avatar: z.string(),\n  }),\n});\n\nexport const collections = { team };\n```\n\nWhat do I need to change to make this work with Astro 6? Also, I have some places in my code that use `Astro.glob()` to load SVG icons — what should I replace those with?",
+      "expected_output": "Updated schema using `import { z } from 'astro/zod'` (not 'astro:content'), Zod 4 validators (z.email() instead of z.string().email(), z.url() instead of z.string().url()), and import.meta.glob() replacement for Astro.glob() calls.",
+      "files": [],
+      "expectations": [
+        "Changes Zod import from 'astro:content' to 'astro/zod'",
+        "Changes z.string().email() to z.email() (Zod 4 top-level validator)",
+        "Changes z.string().url() to z.url() (Zod 4 top-level validator)",
+        "Keeps z.string().max(500) unchanged (Zod 4 still supports this form)",
+        "Replaces Astro.glob() with import.meta.glob()",
+        "Shows correct import.meta.glob() syntax with eager: true or Object.values() pattern"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "I'm building a product catalog with Astro 6. Product data lives in a third-party REST API at https://api.mystore.com/products and changes frequently throughout the day (prices, stock levels). I don't want to rebuild the site every time a price changes. How do I use Astro 6's Live Content Collections to fetch product data at request time? Show me the live collection config, how to query it in a product listing page and a product detail page, and any important gotchas.",
+      "expected_output": "Complete code for: (1) src/live.config.ts using defineLiveCollection with async loader fetching from the API, (2) product listing page using getLiveCollection with export const prerender = false, (3) product detail page using getLiveEntry, (4) explanation of why SSR is required and the difference from regular content collections.",
+      "files": [],
+      "expectations": [
+        "Creates src/live.config.ts (not src/content.config.ts) with defineLiveCollection",
+        "Uses defineLiveCollection from 'astro:content'",
+        "Loader is an async function that fetches from the API",
+        "Listing page uses getLiveCollection from 'astro:content'",
+        "Both pages have export const prerender = false (live collections require SSR)",
+        "Detail page uses getLiveEntry with the route param as the ID",
+        "Mentions that live collections require SSR / cannot be used with static prerendering"
+      ]
+    }
+  ]
+}
